@@ -14,6 +14,6 @@ namespace PhoneBook.Models
         [Column ("Job_Title")]
         public string Title { get; set; }
         [Column("Job_Full_Name")]
-        public string FullNamae { get; set; }
+        public string FullName { get; set; }
     }
 }
