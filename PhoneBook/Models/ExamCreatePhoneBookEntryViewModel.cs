@@ -12,7 +12,7 @@ namespace PhoneBook.Models
         [Required]
         public string UserId { get; set; }
         [Required]
-        public string UnitId { get; set; }
+        public int? UnitId { get; set; }
         [Required]
         public string InternalPhone { get; set; }
         public string PhoneNumber { get; set; }
