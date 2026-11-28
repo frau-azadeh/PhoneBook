@@ -43,8 +43,8 @@ namespace PhoneBook
                     // این نام باید با کلید موجود در appsettings.json یکسان باشد.
                     Configuration.GetConnectionString("PersonnelReview")));
             //ExamPhoneBookDbContext
-            services.AddDbContext<ExamPhoneBookDbContext>(options=>
-            options.UseSqlServer(Configuration.GetConnectionString("PersonalReview")))
+            services.AddDbContext<ExamPhoneBookDbContext>(options =>
+            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
         }
