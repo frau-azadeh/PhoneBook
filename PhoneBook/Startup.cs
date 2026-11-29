@@ -45,6 +45,9 @@ namespace PhoneBook
             //ExamPhoneBookDbContext
             services.AddDbContext<ExamPhoneBookDbContext>(options =>
             options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
+            //TestPhoneBookDbContext
+            services.AddDbContext<TestPhoneBookDbContext>(options =>
+            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
         }
