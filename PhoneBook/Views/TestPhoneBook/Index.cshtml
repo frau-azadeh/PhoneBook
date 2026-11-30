@@ -4,6 +4,13 @@
 }
 
 <h2>نمایش لیست دفترچه تلفن</h2>
+<a asp-controller="TestPhoneBook"
+    asp-action="Create"
+    class="btn btn-primary"
+>
+    افزودن شماره
+</a>
+<hr/>
 @if (!Model.Any())
 {
     <p>هنوز شماره ای در دفترچه تلفن ثبت نشده است</p>
