@@ -43,7 +43,7 @@ namespace PhoneBook.Models
         public string MobileNumber { get; set; }
 
         [Column("PBE_Is_deleted")]
-        public string IsDeleted { get; set; }
+        public bool IsDeleted { get; set; }
 
         [Column("PBE_Version")]
         public long Version { get; set; }

@@ -1,0 +1,50 @@
+﻿@model PhoneBook.Models.PhoneBookHamiranCreateViewModel
+@{
+    Layout = null;
+    var users = (IEnumerable<PhoneBookHamiranUser>)ViewBag.Users;
+    var units = (IEnumerable<PhoneBookHamiranUnit>)ViewBag.Units;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <title>ثبت شماره</title>
+</head>
+<body>
+    <h2>فرم ثبت شماره</h2>
+    <form method="post" asp-controller="PhoneBookHamiran" asp-action="Create">
+        @Html.AntiForgeryToken()
+
+        <label asp-for="UserId">نام شخص:</label>
+        <select asp-for="UserId">
+            <option value="">انتخاب کنید</option>
+            @foreach (var user in users)
+            {
+                <option value="@user.Id">@user.FirstName @user.LastName</option>
+            }
+        </select>
+
+        <br />
+        <label asp-for="UnitId">نام واحد سازمانی :</label>
+        <select asp-for="UnitId">
+            <option value="">انتخاب کنید</option>
+            @foreach (var unit in units)
+            {
+                <option value="@unit.Id">
+                    @(string.IsNullOrWhiteSpace(unit.Title) ? unit.FullName : unit.Title)
+                </option>
+            }
+        </select>
+        <br />
+        <label asp-for="InternalPhone">شماره داخلی:</label>
+        <input asp-for="InternalPhone" />
+        <br />
+        <label asp-for="PhoneNumber">تلفن:</label>
+        <input asp-for="PhoneNumber" />
+        <br />
+        <label asp-for="MobileNumber">موبایل:</label>
+        <input asp-for="MobileNumber" />
+        <button type="submit">ثبت شماره</button>
+    </form>
+</body>
+</html>

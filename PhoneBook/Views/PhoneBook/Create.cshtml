@@ -4,6 +4,7 @@
 <h2>ثبت مخاطب</h2>
 <form method="post" action="/PhoneBook/Create">
     @Html.AntiForgeryToken()
+    <div asp-validation-summary="All"></div>
     <label for="userId">نام کاربر</label>
     <select id="userId" name="UserId">
         <option value="">انتخاب کنید</option>
@@ -21,8 +22,8 @@
         {
             <option value="@unit.Id">
                 @(string.IsNullOrWhiteSpace(unit.Title)
-                                ? unit.FullName
-                                : unit.Title)
+                                        ? unit.FullName
+                                        : unit.Title)
             </option>
         }
     </select>

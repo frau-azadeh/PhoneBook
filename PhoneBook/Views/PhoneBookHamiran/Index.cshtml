@@ -1,0 +1,65 @@
+﻿@using System.Linq
+@model IEnumerable<PhoneBook.Models.PhoneBookHamiranEntry>
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <title>دفترچه تلفن حامیران</title>
+    <style>
+
+        body {
+            font-family: Tahoma, sans-serif;
+            margin: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h2>دفتر چه تلفن فولاد حامیران</h2>
+    @if (!Model.Any())
+    {
+        <p>هنوز شماره‌ای در دفترچه تلفن ثبت نشده است.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>نام</th>
+                    <th>نام خانوادگی</th>
+                    <th>واحد سازمانی</th>
+                    <th>شماره داخلی</th>
+                    <th>تلفن</th>
+                    <th>موبایل</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model)
+                {
+                    <tr>
+                        <td>@entry.FirstName</td>
+                        <td>@entry.LastName</td>
+                        <td>@entry.Unit</td>
+                        <td>@entry.InternalPhone</td>
+                        <td>@entry.PhoneNumber</td>
+                        <td>@entry.MobileNumber</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</body>
+</html>
