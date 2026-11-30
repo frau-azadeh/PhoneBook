@@ -48,6 +48,10 @@ namespace PhoneBook
             //TestPhoneBookDbContext
             services.AddDbContext<TestPhoneBookDbContext>(options =>
             options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
+            //PhoneBookHamiranDbContext
+            services.AddDbContext<PhoneBookHamiranDbContext>(options =>
+            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
+            //
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
         }
