@@ -1,0 +1,38 @@
+﻿@model IEnumerable<PhoneBook.Models.PhoneBookHamiranEntry>
+@{
+    ViewData["Title"] = "دفترچه تلفن حامیران";
+}
+
+<h2>دفترچه تلفن حامیران</h2>
+@if (!Model.Any())
+{
+    <p>هنوز شماره ای در دفترچه ثبت نشده است</p>
+}
+else
+{
+    <table class="table table-bordered" dir="rtl" >
+        <thead>
+            <tr>
+                <th>نام</th>
+                <th>نام خانوادگی</th>
+                <th>واحد سازمانی</th>
+                <th>شماره داخلی</th>
+                <th>تلفن</th>
+                <th>موبایل</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var entry in Model)
+            {
+            <tr>
+                <td>@entry.FirstName</td>
+                <td>@entry.LastName</td>
+                <td>@entry.Unit</td>
+                <td>@entry.InternalPhone</td>
+                <td>@entry.PhoneNumber</td>
+                <td>@entry.MobileNumber</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+}
