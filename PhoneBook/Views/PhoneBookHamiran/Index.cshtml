@@ -1,65 +1,125 @@
-﻿@using System.Linq
-@model IEnumerable<PhoneBook.Models.PhoneBookHamiranEntry>
-@{
-    Layout = null;
-}
+@model PhoneBook.Models.PhoneBookHamiranListViewModel
+@{ Layout = null; }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>دفترچه تلفن حامیران</title>
     <style>
-
-        body {
-            font-family: Tahoma, sans-serif;
-            margin: 24px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: right;
-        }
-
-        th, td {
-            border: 1px solid #ccc;
-            padding: 10px;
-        }
+        *{box-sizing:border-box} body{margin:0;background:#f1f6fa;color:#173650;font:14px Tahoma,Arial,sans-serif}
+        .panel{margin:22px auto;max-width:1600px;background:white;border:1px solid #d4e1ed;border-radius:14px;box-shadow:0 6px 22px #d6e3ed;padding:18px}
+        .toolbar,.pager,.modal-title,.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .toolbar{flex-wrap:wrap;margin-bottom:15px}.toolbar h1{font-size:19px;margin:0}.toolbar-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+        button,select,.button{font:inherit;border:1px solid #b9cfdf;background:#fff;color:#194969;border-radius:7px;padding:8px 12px;cursor:pointer;text-decoration:none}
+        button:hover,.button:hover{background:#edf8fc}.primary{background:#0baaba!important;border-color:#0baaba!important;color:white!important}.danger{background:#c74450;color:#fff;border-color:#c74450}
+        input{width:100%;min-width:105px;padding:8px;border:1px solid #bdd1e1;border-radius:6px;font:inherit;background:white}
+        input:focus,select:focus{outline:2px solid #88d8e5}button:disabled{opacity:.45;cursor:default}
+        .table-scroll{max-height:68vh;overflow:auto;border:1px solid #d6e4ee;border-radius:9px;position:relative}
+        .book-table{width:100%;min-width:1100px;border-spacing:0;text-align:right}.book-table th,.book-table td{padding:9px;border-bottom:1px solid #e5edf3;white-space:nowrap;background:white}
+        .book-table thead th{background:#e9f3fa;position:sticky;top:0;z-index:3;height:43px}
+        .book-table thead .filter-row th{top:43px;background:#d9ecf8;z-index:3;height:56px}
+        .book-table .sticky-actions{position:sticky;left:0;min-width:125px;width:125px;box-shadow:2px 0 6px #d2e0ea;z-index:2}
+        .book-table thead th.sticky-actions{z-index:5;background:#e9f3fa}.book-table thead .filter-row th.sticky-actions{background:#d9ecf8}
+        .book-table tbody tr:nth-child(even) td{background:#f8fbfd}.book-table tbody tr:hover td{background:#edf8fc}
+        .sort-head{border:0;background:transparent;font-weight:bold;padding:4px;color:#194969}.sort-head:hover{background:#d6ebf6}
+        .row-menu{width:100%;padding:5px}.empty{text-align:center;color:#698198;padding:28px!important}.pager{margin-top:14px;flex-wrap:wrap}.pager>div{display:flex;align-items:center;gap:6px}
+        .overlay[hidden]{display:none}.overlay{position:fixed;inset:0;background:#102c46a8;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+        .modal{background:white;border-radius:13px;box-shadow:0 20px 60px #10253666;width:min(700px,100%);max-height:90vh;overflow:auto;padding:22px}
+        .modal-title{border-bottom:1px solid #dae5ed;margin-bottom:18px}.modal-title h2{font-size:19px;margin:0 0 16px}.modal-title button{border:0;font-size:25px;padding:1px 8px}
+        .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.fields label{display:block;margin-bottom:6px;font-weight:bold}.fields input,.fields select{width:100%}
+        .modal-foot{justify-content:flex-end;margin-top:23px;border-top:1px solid #e1eaf0;padding-top:16px}.validation{color:#af273f}.validation:empty{display:none}.context-line{color:#627d91}
+        #notice{color:#ae273d} @@media(max-width:640px){.panel{margin:8px}.fields{grid-template-columns:1fr}.pager{gap:12px}}
     </style>
 </head>
 <body>
-    <h2>دفتر چه تلفن فولاد حامیران</h2>
-    @if (!Model.Any())
-    {
-        <p>هنوز شماره‌ای در دفترچه تلفن ثبت نشده است.</p>
+<div class="panel">
+    <div class="toolbar">
+        <h1>دفترچه تلفن فولاد حامیران</h1>
+        <div class="toolbar-right">
+            <label for="PageSize">ردیف در صفحه</label>
+            <select form="filterForm" asp-for="PageSize" id="PageSize">
+                <option value="10">۱۰</option>
+                <option value="20">۲۰</option>
+                <option value="50">۵۰</option>
+                <option value="100">۱۰۰</option>
+            </select>
+            <button type="button" id="clearFilters">پاک کردن فیلتر</button>
+            <button type="button" class="primary" data-modal-url="@Url.Action("Create", "PhoneBookHamiran")">+ ثبت شماره</button>
+        </div>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <!-- ۱. فیلتر هر ستون در _Grid به این فرم متصل است. -->
+    <form id="filterForm" method="get" asp-controller="PhoneBookHamiran" asp-action="Index">
+        <input type="hidden" name="Sort" id="Sort" value="@Model.Sort" />
+    </form>
+    <div id="gridResults">@await Html.PartialAsync("_Grid", Model)</div>
+</div>
+<!-- ۲. فرم ثبت، ویرایش یا حذف در این قاب نمایش داده می شود. -->
+<div id="overlay" class="overlay" hidden><div class="modal" id="modalBody" role="dialog" aria-modal="true" aria-label="عملیات دفترچه تلفن"></div></div>
+<script>
+(function () {
+    'use strict';
+    var form=document.getElementById('filterForm'), grid=document.getElementById('gridResults');
+    var overlay=document.getElementById('overlay'), modal=document.getElementById('modalBody');
+    var notice=document.getElementById('notice'), page=@Model.Page, requestNumber=0, timer;
+    var gridUrl='@Url.Action("Grid", "PhoneBookHamiran")';
+    var indexUrl='@Url.Action("Index", "PhoneBookHamiran")';
+    function message(t){ notice.textContent=t; notice.hidden=!t; }
+    function params(){ var q=new URLSearchParams(new FormData(form)); q.set('Page',String(page)); return q; }
+    // ۳. تنها بخش جدول از سرور گرفته می شود؛ EF فیلتر/مرتب سازی/صفحه بندی را اجرا می کند.
+    async function refresh(keepFocus){
+        var id=++requestNumber, q=params(), active=keepFocus&&document.activeElement;
+        var name=active&&active.hasAttribute('data-filter')?active.name:null;
+        var caret=name?active.selectionStart:null, scroll=grid.querySelector('.table-scroll');
+        var top=scroll?scroll.scrollTop:0, left=scroll?scroll.scrollLeft:0;
+        try{
+            var r=await fetch(gridUrl+'?'+q.toString(),{headers:{'X-Requested-With':'XMLHttpRequest'}});
+            if(!r.ok)throw new Error('خطا در دریافت لیست.');
+            var html=await r.text(); if(id!==requestNumber)return;
+            grid.innerHTML=html; message('');
+            history.replaceState(null,'',indexUrl+'?'+q.toString());
+            var next=grid.querySelector('.table-scroll'); if(next){next.scrollTop=top;next.scrollLeft=left;}
+            if(name){var target=Array.from(grid.querySelectorAll('[data-filter]')).find(x=>x.name===name);
+                if(target){target.focus(); if(caret!==null)target.setSelectionRange(caret,caret);}}
+        }catch(e){if(id===requestNumber)message(e.message);}
     }
-    else
-    {
-        <table>
-            <thead>
-                <tr>
-                    <th>نام</th>
-                    <th>نام خانوادگی</th>
-                    <th>واحد سازمانی</th>
-                    <th>شماره داخلی</th>
-                    <th>تلفن</th>
-                    <th>موبایل</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var entry in Model)
-                {
-                    <tr>
-                        <td>@entry.FirstName</td>
-                        <td>@entry.LastName</td>
-                        <td>@entry.Unit</td>
-                        <td>@entry.InternalPhone</td>
-                        <td>@entry.PhoneNumber</td>
-                        <td>@entry.MobileNumber</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
+    form.addEventListener('submit',function(e){e.preventDefault();page=1;refresh(false);});
+    grid.addEventListener('input',function(e){if(!e.target.matches('[data-filter]'))return;
+        clearTimeout(timer); page=1; timer=setTimeout(function(){refresh(true);},350);});
+    grid.addEventListener('click',function(e){var sort=e.target.closest('[data-sort]'), p=e.target.closest('[data-page]');
+        if(sort){document.getElementById('Sort').value=sort.dataset.sort;page=1;refresh(false);}
+        if(p){page=Number(p.dataset.page);refresh(false);}});
+    document.getElementById('PageSize').addEventListener('change',function(){page=1;refresh(false);});
+    document.getElementById('clearFilters').addEventListener('click',function(){
+        grid.querySelectorAll('[data-filter]').forEach(x=>x.value='');
+        document.getElementById('Sort').value='last_asc'; page=1;refresh(false);
+    });
+    // ۴. منوی عملیات هر ردیف، مودال مناسب را از اکشن GET می گیرد.
+    grid.addEventListener('change',function(e){if(!e.target.matches('.row-menu'))return;
+        var select=e.target, url=select.value==='edit'?select.dataset.editUrl:select.value==='delete'?select.dataset.deleteUrl:null;
+        select.value='';if(url)openModal(url);});
+    document.addEventListener('click',function(e){var b=e.target.closest('[data-modal-url]');if(b)openModal(b.dataset.modalUrl);
+        if(e.target.closest('[data-close-modal]')||e.target===overlay)closeModal();});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!overlay.hidden)closeModal();});
+    async function openModal(url){overlay.hidden=false;modal.textContent='در حال بارگذاری…';
+        try{var r=await fetch(url);if(!r.ok)throw new Error('فرم پیدا نشد.');modal.innerHTML=await r.text();
+            var input=modal.querySelector('input:not([type=hidden]),select,button');if(input)input.focus();
+        }catch(e){modal.textContent=e.message;}}
+    function closeModal(){overlay.hidden=true;modal.innerHTML='';}
+    // ۵. POST مودال: خطاها همان جا نمایش داده می شوند؛ پس از موفقیت جدول تازه می شود.
+    modal.addEventListener('submit',async function(e){
+        var target=e.target;if(!target.matches('[data-modal-form]'))return;e.preventDefault();
+        var submit=target.querySelector('[type=submit]');if(submit)submit.disabled=true;
+        try{var r=await fetch(target.action,{method:'POST',body:new FormData(target)});
+            if(!r.ok)throw new Error('خطا در ذخیره اطلاعات.');
+            if((r.headers.get('content-type')||'').indexOf('application/json')>=0){
+                var result=await r.json();if(result.ok){closeModal();await refresh(false);}
+                else{var v=modal.querySelector('.validation');if(!v){v=document.createElement('p');v.className='validation';modal.prepend(v);}v.textContent=result.message||'عملیات انجام نشد.';}
+            }else{modal.innerHTML=await r.text();}
+        }catch(error){var v=modal.querySelector('.validation');if(!v){v=document.createElement('p');v.className='validation';modal.prepend(v);}v.textContent=error.message;}
+        finally{if(document.contains(submit))submit.disabled=false;}
+    });
+})();
+</script>
 </body>
 </html>

@@ -38,16 +38,7 @@ namespace PhoneBook
             // اضافه‌شده برای EF Core:
             // PhoneBookDbContext را ثبت می‌کند تا کنترلر بتواند
             // آن را از طریق سازنده دریافت کند.
-            services.AddDbContext<PhoneBookDbContext>(options =>
-                options.UseSqlServer(
-                    // این نام باید با کلید موجود در appsettings.json یکسان باشد.
-                    Configuration.GetConnectionString("PersonnelReview")));
-            //ExamPhoneBookDbContext
-            services.AddDbContext<ExamPhoneBookDbContext>(options =>
-            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
-            //TestPhoneBookDbContext
-            services.AddDbContext<TestPhoneBookDbContext>(options =>
-            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
+           
             //PhoneBookHamiranDbContext
             services.AddDbContext<PhoneBookHamiranDbContext>(options =>
             options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
