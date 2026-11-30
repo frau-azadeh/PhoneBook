@@ -15,7 +15,7 @@ namespace PhoneBook.Models
         [Required]
         public string InternalPhone { get; set; }
         public string PhoneNumber { get; set; }
-        public string MobilePhone { get; set; }
+        public string MobileNumber { get; set; }
 
     }
 }
