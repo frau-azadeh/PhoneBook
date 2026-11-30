@@ -1,0 +1,14 @@
+@model PhoneBook.Models.PhoneBookHamiranEditViewModel
+<div class="modal-title"><h2>ویرایش شماره</h2><button type="button" data-close-modal aria-label="بستن">×</button></div>
+<p class="context-line">@Model.FirstName @Model.LastName · @Model.Unit</p>
+<form asp-controller="PhoneBookHamiran" asp-action="Edit" method="post" data-modal-form>
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div class="validation" asp-validation-summary="All"></div>
+    <div class="fields">
+        <div><label asp-for="InternalPhone">شماره داخلی</label><input asp-for="InternalPhone" /></div>
+        <div><label asp-for="PhoneNumber">تلفن</label><input asp-for="PhoneNumber" /></div>
+        <div><label asp-for="MobileNumber">موبایل</label><input asp-for="MobileNumber" /></div>
+    </div>
+    <div class="modal-foot"><button type="button" data-close-modal>انصراف</button><button type="submit" class="primary">ذخیره تغییرات</button></div>
+</form>

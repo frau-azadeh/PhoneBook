@@ -1,0 +1,10 @@
+@model PhoneBook.Models.PhoneBookHamiranEntry
+<div class="modal-title"><h2>حذف شماره</h2><button type="button" data-close-modal aria-label="بستن">×</button></div>
+<p>شمارهٔ <strong>@Model.FirstName @Model.LastName</strong> از فهرست پنهان شود؟</p>
+<p class="context-line">رکورد در پایگاه داده باقی می‌ماند.</p>
+<form asp-controller="PhoneBookHamiran" asp-action="Delete" method="post" data-modal-form>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+    <input type="hidden" name="version" value="@Model.Version" />
+    <div class="modal-foot"><button type="button" data-close-modal>انصراف</button><button type="submit" class="danger">حذف</button></div>
+</form>

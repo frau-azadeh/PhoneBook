@@ -1,4 +1,6 @@
-﻿@model PhoneBook.Models.PhoneBookHamiranCreateViewModel
+@using System.Collections.Generic
+@using PhoneBook.Models
+@model PhoneBook.Models.PhoneBookHamiranCreateViewModel
 @{
     Layout = null;
     var users = (IEnumerable<PhoneBookHamiranUser>)ViewBag.Users;
@@ -14,6 +16,7 @@
     <h2>فرم ثبت شماره</h2>
     <form method="post" asp-controller="PhoneBookHamiran" asp-action="Create">
         @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" style="color:#b00020"></div>
 
         <label asp-for="UserId">نام شخص:</label>
         <select asp-for="UserId">
@@ -46,5 +49,6 @@
         <input asp-for="MobileNumber" />
         <button type="submit">ثبت شماره</button>
     </form>
+    <p><a asp-controller="PhoneBookHamiran" asp-action="Index">بازگشت به لیست</a></p>
 </body>
 </html>

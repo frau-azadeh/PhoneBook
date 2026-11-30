@@ -1,0 +1,22 @@
+@using System.Collections.Generic
+@using PhoneBook.Models
+@model PhoneBookHamiranCreateViewModel
+@{ var users=(IEnumerable<PhoneBookHamiranUser>)ViewBag.Users;
+   var units=(IEnumerable<PhoneBookHamiranUnit>)ViewBag.Units; }
+<div class="modal-title"><h2>ثبت شماره جدید</h2><button type="button" data-close-modal aria-label="بستن">×</button></div>
+<form asp-controller="PhoneBookHamiran" asp-action="Create" method="post" data-modal-form>
+    @Html.AntiForgeryToken()
+    <div class="validation" asp-validation-summary="All"></div>
+    <div class="fields">
+        <div><label asp-for="UserId">نام شخص</label><select asp-for="UserId"><option value="">انتخاب کنید</option>
+            @foreach(var u in users){<option value="@u.Id">@u.FirstName @u.LastName</option>}
+        </select></div>
+        <div><label asp-for="UnitId">واحد سازمانی</label><select asp-for="UnitId"><option value="">انتخاب کنید</option>
+            @foreach(var u in units){<option value="@u.Id">@(string.IsNullOrWhiteSpace(u.Title)?u.FullName:u.Title)</option>}
+        </select></div>
+        <div><label asp-for="InternalPhone">شماره داخلی</label><input asp-for="InternalPhone" /></div>
+        <div><label asp-for="PhoneNumber">تلفن</label><input asp-for="PhoneNumber" /></div>
+        <div><label asp-for="MobileNumber">موبایل</label><input asp-for="MobileNumber" /></div>
+    </div>
+    <div class="modal-foot"><button type="button" data-close-modal>انصراف</button><button type="submit" class="primary">ثبت شماره</button></div>
+</form>
