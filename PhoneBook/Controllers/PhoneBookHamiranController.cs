@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PhoneBook.Data;
+using PhoneBook.Models;
 
 namespace PhoneBook.Controllers
 {
@@ -25,5 +26,31 @@ namespace PhoneBook.Controllers
                 .ToListAsync();
             return View(entries);
         }
+     
+           
+     
+        //read and show( name and unit ) in page
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            var users = await _context.Users
+                .AsNoTracking()
+                .Where(x => x.FirstName != null && x.LastName != null)
+                .OrderBy(x => x.FirstName)
+                .ThenBy(x => x.LastName)
+                .ToListAsync();
+
+            var units = await _context.Units
+               .AsNoTracking()
+               .Where(x => x.Title != null || x.FullName != null)
+               .OrderBy(x => x.Title)
+               .ToListAsync();
+
+            ViewBag.Users = users;
+            ViewBag.Units = units;
+
+            return View(new PhoneBookHamiranCreateViewModel());
+        }
+
     }
 }
