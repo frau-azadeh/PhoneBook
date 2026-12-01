@@ -22,11 +22,13 @@ namespace PhoneBook.Controllers
         public async Task<IActionResult> Grid(PhoneBookHamiranListViewModel filter)
         { return PartialView("_Grid", await ListAsync(filter)); }
 
-        private async Task<PhoneBookHamiranListViewModel> ListAsync(PhoneBookHamiranListViewModel f)
+        private async Task<PhoneBookHamiranListViewModel> ListAsync(PhoneBookHamiranListViewModel f, bool export = false, string[] ids = null)
         {
             f.PageSize = new[] { 10, 20, 50, 100 }.Contains(f.PageSize) ? f.PageSize : 20;
             f.Page = Math.Max(1, f.Page);
             IQueryable<PhoneBookHamiranEntry> q = _db.Entries.AsNoTracking().Where(x => !x.IsDeleted);
+            if (export && ids != null && ids.Length > 0) q = q.Where(x => ids.Contains(x.Id));
+            else {
             // ۲. تمام فیلترها قبل از شمارش و صفحه بندی به SQL می رسند.
             if (!string.IsNullOrWhiteSpace(f.FirstName)) { var s = f.FirstName.Trim(); q = q.Where(x => x.FirstName.Contains(s)); }
             if (!string.IsNullOrWhiteSpace(f.LastName)) { var s = f.LastName.Trim(); q = q.Where(x => x.LastName.Contains(s)); }
@@ -34,6 +36,7 @@ namespace PhoneBook.Controllers
             if (!string.IsNullOrWhiteSpace(f.InternalPhone)) { var s = f.InternalPhone.Trim(); q = q.Where(x => x.InternalPhone.Contains(s)); }
             if (!string.IsNullOrWhiteSpace(f.PhoneNumber)) { var s = f.PhoneNumber.Trim(); q = q.Where(x => x.PhoneNumber.Contains(s)); }
             if (!string.IsNullOrWhiteSpace(f.MobileNumber)) { var s = f.MobileNumber.Trim(); q = q.Where(x => x.MobileNumber.Contains(s)); }
+            }
             f.TotalCount = await q.CountAsync();
             f.Page = Math.Min(f.Page, f.TotalPages);
             // ۳. کلیدهای Sort مجاز هستند؛ ترتیب دوم Id نتیجه را بین صفحات پایدار می کند.
@@ -52,8 +55,40 @@ namespace PhoneBook.Controllers
                 case "mobile_desc": q = q.OrderByDescending(x => x.MobileNumber).ThenBy(x => x.Id); break;
                 default: f.Sort = "last_asc"; q = q.OrderBy(x => x.LastName).ThenBy(x => x.Id); break;
             }
-            f.Entries = await q.Skip((f.Page - 1) * f.PageSize).Take(f.PageSize).ToListAsync();
+            f.Entries = export ? await q.ToListAsync() : await q.Skip((f.Page - 1) * f.PageSize).Take(f.PageSize).ToListAsync();
             return f;
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Export(PhoneBookHamiranListViewModel filter, string[] ids, string[] columns)
+        {
+            var keys = new[] { "first", "last", "unit", "internal", "phone", "mobile" };
+            var headers = new[] { "نام", "نام خانوادگی", "واحد", "داخلی", "تلفن", "موبایل" };
+            var indexes = Enumerable.Range(0, keys.Length).Where(i => columns != null && columns.Contains(keys[i])).ToArray();
+            if (indexes.Length == 0) return BadRequest();
+            var data = await ListAsync(filter, true, ids);
+            using (var stream = new System.IO.MemoryStream())
+            {
+                using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Create, true))
+                {
+                    Action<string,string> add = (name, text) => { using (var w = new System.IO.StreamWriter(zip.CreateEntry(name).Open())) w.Write(text); };
+                    add("[Content_Types].xml", "<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/><Default Extension='xml' ContentType='application/xml'/><Override PartName='/xl/workbook.xml' ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml'/><Override PartName='/xl/worksheets/sheet1.xml' ContentType='application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml'/></Types>");
+                    add("_rels/.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument' Target='xl/workbook.xml'/></Relationships>");
+                    add("xl/workbook.xml", "<workbook xmlns='http://schemas.openxmlformats.org/spreadsheetml/2006/main' xmlns:r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'><sheets><sheet name='دفترچه تلفن' sheetId='1' r:id='rId1'/></sheets></workbook>");
+                    add("xl/_rels/workbook.xml.rels", "<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet' Target='worksheets/sheet1.xml'/></Relationships>");
+                    const string ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+                    using (var w = System.Xml.XmlWriter.Create(zip.CreateEntry("xl/worksheets/sheet1.xml").Open(), new System.Xml.XmlWriterSettings { CloseOutput = true }))
+                    {
+                        w.WriteStartElement("worksheet", ns); w.WriteStartElement("sheetViews", ns); w.WriteStartElement("sheetView", ns); w.WriteAttributeString("workbookViewId", "0"); w.WriteAttributeString("rightToLeft", "1"); w.WriteEndElement(); w.WriteEndElement();
+                        w.WriteStartElement("sheetData", ns);
+                        Action<string[]> row = values => { w.WriteStartElement("row", ns); foreach (var i in indexes) { w.WriteStartElement("c", ns); w.WriteAttributeString("t", "inlineStr"); w.WriteStartElement("is", ns); w.WriteStartElement("t", ns); w.WriteString(values[i] ?? ""); w.WriteEndElement(); w.WriteEndElement(); w.WriteEndElement(); } w.WriteEndElement(); };
+                        row(headers);
+                        foreach (var e in data.Entries) row(new[] { e.FirstName, e.LastName, e.Unit, e.InternalPhone, e.PhoneNumber, e.MobileNumber });
+                        w.WriteEndElement(); w.WriteEndElement();
+                    }
+                }
+                return File(stream.ToArray(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "PhoneBook.xlsx");
+            }
         }
 
         // ۴. GET ثبت: بدنه فرم در مودال باز می شود.

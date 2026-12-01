@@ -43,6 +43,8 @@ namespace PhoneBook
             services.AddDbContext<PhoneBookHamiranDbContext>(options =>
             options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
             //
+            services.AddDbContext<HamiranPhoneBookDbContext>(options =>
+            options.UseSqlServer(Configuration.GetConnectionString("PersonnelReview")));
             services.AddMvc()
                 .SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
         }
