@@ -9,7 +9,9 @@
     <thead>
         <tr>
             <th class="select-cell"><input type="checkbox" id="selectPage" aria-label="انتخاب صفحه" /></th>
-            <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "first_asc" ? "first_desc" : "first_asc")">نام @(Model.Sort == "first_asc" ? "↑" : Model.Sort == "first_desc" ? "↓" : "↕")</button></th>
+            <th>
+                <button type="button" class="sort-head" data-sort="@(Model.Sort == "first_asc" ? "first_desc" : "first_asc")">نام @(Model.Sort == "first_asc" ? "↑" : Model.Sort == "first_desc" ? "↓" : "↕")</button>
+            </th>
             <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "last_asc" ? "last_desc" : "last_asc")">نام خانوادگی @(Model.Sort == "last_asc" ? "↑" : Model.Sort == "last_desc" ? "↓" : "↕")</button></th>
             <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "unit_asc" ? "unit_desc" : "unit_asc")">واحد @(Model.Sort == "unit_asc" ? "↑" : Model.Sort == "unit_desc" ? "↓" : "↕")</button></th>
             <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "internal_asc" ? "internal_desc" : "internal_asc")">داخلی @(Model.Sort == "internal_asc" ? "↑" : Model.Sort == "internal_desc" ? "↓" : "↕")</button></th>
