@@ -18,7 +18,7 @@ namespace PhoneBook.Models.Hamiran
         public int PageSize { get; set; } = 20;
         public int TotalCount { get; set; }
         public int TotalPages => Math.Max(1, (int)Math.Ceiling((double)TotalCount / PageSize));
-        public List<PhoneBookHamiranEntry> Entries { get; set; } = new List<PhoneBookHamiranEntry>();
+        public List<HamiranPhoneBookEntry> Entries { get; set; } = new List<HamiranPhoneBookEntry>();
 
     }
 }
