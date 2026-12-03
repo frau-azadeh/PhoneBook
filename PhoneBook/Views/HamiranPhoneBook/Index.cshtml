@@ -353,29 +353,79 @@
 </head>
 <body dir="rtl">
     <div class="panel">
-        <h1>دفترچه تلفن فولاد حامیران</h1>
-        <div class="toolbar-right">
-            <label for="PageSize">ردیف در صفحه</label>
-            <select form="filterForm" asp-for="PageSize" id="PageSize">
-                <option value="10">۱۰</option>
-                <option value="20">۲۰</option>
-                <option value="50">۵۰</option>
-                <option value="100">۱۰۰</option>
-            </select>
-            <details class="column-options"><summary>ستون‌ها</summary><div id="columnOptions"></div></details>
-            <button type="button" id="resetColumns">بازنشانی ستون‌ها</button>
-            <button type="button" id="exportExcel">خروجی اکسل</button>
-            <button type="button" id="clearSelection">لغو انتخاب (<span id="selectionCount">0</span>)</button>
-            <button type="button" id="clearFilters">پاک کردن فیلتر</button>
-            <button type="button" class="primary" data-modal-url="@Url.Action("Create", "HamiranPhoneBook")">+ ثبت شماره</button>
+        <div class="toolbar">
+            <h1>دفترچه تلفن فولاد حامیران</h1>
+            <div class="toolbar-right">
+                <label for="PageSize">ردیف در صفحه</label>
+                <select form="filterForm" asp-for="PageSize" id="PageSize">
+                    <option value="10">۱۰</option>
+                    <option value="20">۲۰</option>
+                    <option value="50">۵۰</option>
+                    <option value="100">۱۰۰</option>
+                </select>
+                <details class="column-options"><summary>ستون‌ها</summary><div id="columnOptions"></div></details>
+                <button type="button" id="resetColumns">بازنشانی ستون‌ها</button>
+                <button type="button" id="exportExcel">خروجی اکسل</button>
+                <button type="button" id="clearSelection">لغو انتخاب (<span id="selectionCount">0</span>)</button>
+                <button type="button" id="clearFilters">پاک کردن فیلتر</button>
+                <button type="button" class="primary" data-modal-url="@Url.Action("Create", "PhoneBookHamiran")">+ ثبت شماره</button>
+            </div>
         </div>
+        <p id="notice" role="alert" hidden></p>
+        <!-- ۱. فیلتر هر ستون در _Grid به این فرم متصل است. -->
+        <form id="filterForm" method="get" asp-controller="PhoneBookHamiran" asp-action="Index">
+            <input type="hidden" name="Sort" id="Sort" value="@Model.Sort" />
+        </form>
+        <form id="exportForm" method="post" asp-controller="PhoneBookHamiran" asp-action="Export" hidden>@Html.AntiForgeryToken()</form>
+        <div id="gridResult">@await Html.PartialAsync("_Grid", Model)</div>
     </div>
-    <p id="notice" role="alert" hidden></p>
-    <form id="filterForm" method="get" asp-controller="HamiranPhoneBook" asp-action="Index">
-        <input type="hidden" name="Sort" id="Sort" value="@Model.Sort"/>
-    </form>
-    <form id="exportForm" method="post" asp-controller="HamiranPhoneBook" asp-action="Export" hidden>@Html.AntiForgeryToken()</form>
-    <div id="gridResults">@await  Html.PartialAsync("_Grid",Model)</div>
+    <div id="overlay" class="overlay" hidden>
+        <div class="modal" id="modalBody" role="dialog" aria-modal="true" aria-label="عملیات دفترچه تلفن"></div>
+    </div>
+    <script>
+        (function () {
+            'use strict'
+
+            var form = document.getElementById('filterForm'),
+                grid = document.getElementById('gridResult');
+            var overlay = document.getElementById('overlay'),
+                modal = document.getElementById('modalBody');
+            var notice = document.getElementById('notice'),
+                page = @Model.Page,
+                requestNumber = 0,
+                timer;
+
+            var gridUrl = '@Url.Action("Grid", "HamiranPhoneBook")';
+            var indexUrl = '@Url.Action("Index","HamiranPhoneBook")';
+
+            console.log(gridUrl);
+            console.log(indexUrl);
+
+            var keys = ['first', 'last', 'unit', 'internal', 'phone', 'mobile'],
+                labels = ['نام', 'نام خانوادگی', 'واحد', 'داخلی', 'تلفن', 'موبایل'];
+            console.log(keys);
+            console.log(labels);
+            console.log(keys.length);
+            console.log(keys[0]);
+            console.log(labels[0]);
+            console.log(keys[1]);
+            console.log(labels[1]);
+            console.log(keys[5]);
+            console.log(labels[5]);
+
+            var storageKey = 'HamiranPhoneBook.grid.v1';
+            var state = {
+                widths: {},
+                hidden: [],
+                ids: []
+            };
+            console.log(storageKey);
+            console.log(state);
+            console.log(state.widths);
+            console.log(state.hidden);
+            console.log(state.ids);
+        })();
+    </script>
 </body>
 </html>
 
