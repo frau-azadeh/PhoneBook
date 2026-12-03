@@ -1,0 +1,432 @@
+﻿@model PhoneBook.Models.Hamiran.HamiranPhoneBookListViewModel
+@{ Layout = null;}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>دفترچه تلفن حامیران</title>
+    <style>
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f1f6fa;
+            color: #173650;
+            font: 14px Tahoma,Arial,sans-serif
+        }
+
+        .panel {
+            margin: 22px auto;
+            max-width: 1600px;
+            background: white;
+            border: 1px solid #d4e1ed;
+            border-radius: 14px;
+            box-shadow: 0 6px 22px #d6e3ed;
+            padding: 18px
+        }
+
+        .toolbar, .pager, .modal-title, .modal-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px
+        }
+
+        .toolbar {
+            flex-wrap: wrap;
+            margin-bottom: 15px
+        }
+
+            .toolbar h1 {
+                font-size: 19px;
+                margin: 0
+            }
+
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap
+        }
+
+        button, select, .button {
+            font: inherit;
+            border: 1px solid #b9cfdf;
+            background: #fff;
+            color: #194969;
+            border-radius: 7px;
+            padding: 8px 12px;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+            button:hover, .button:hover {
+                background: #edf8fc
+            }
+
+        .primary {
+            background: #0baaba !important;
+            border-color: #0baaba !important;
+            color: white !important
+        }
+
+        .danger {
+            background: #c74450;
+            color: #fff;
+            border-color: #c74450
+        }
+
+        input {
+            width: 100%;
+            min-width: 105px;
+            padding: 8px;
+            border: 1px solid #bdd1e1;
+            border-radius: 6px;
+            font: inherit;
+            background: white
+        }
+
+            input:focus, select:focus {
+                outline: 2px solid #88d8e5
+            }
+
+        button:disabled {
+            opacity: .45;
+            cursor: default
+        }
+
+        .table-scroll {
+            max-height: 68vh;
+            overflow: auto;
+            border: 1px solid #d6e4ee;
+            border-radius: 9px;
+            position: relative
+        }
+
+        .book-table {
+            width: 100%;
+            min-width: 1100px;
+            border-spacing: 0;
+            text-align: right
+        }
+
+            .book-table th, .book-table td {
+                padding: 9px;
+                border-bottom: 1px solid #e5edf3;
+                white-space: nowrap;
+                background: white
+            }
+
+            .book-table thead th {
+                background: #e9f3fa;
+                position: sticky;
+                top: 0;
+                z-index: 3;
+                height: 43px
+            }
+
+            .book-table thead .filter-row th {
+                top: 43px;
+                background: #d9ecf8;
+                z-index: 3;
+                height: 56px
+            }
+
+            .book-table .sticky-actions {
+                position: sticky;
+                left: 0;
+                min-width: 125px;
+                width: 125px;
+                box-shadow: 2px 0 6px #d2e0ea;
+                z-index: 2
+            }
+
+            .book-table thead th.sticky-actions {
+                z-index: 5;
+                background: #e9f3fa
+            }
+
+            .book-table thead .filter-row th.sticky-actions {
+                background: #d9ecf8
+            }
+
+            .book-table tbody tr:nth-child(even) td {
+                background: #f8fbfd
+            }
+
+            .book-table tbody tr:hover td {
+                background: #edf8fc
+            }
+
+        .sort-head {
+            border: 0;
+            background: transparent;
+            font-weight: bold;
+            padding: 4px;
+            color: #194969
+        }
+
+            .sort-head:hover {
+                background: #d6ebf6
+            }
+
+        .row-menu {
+            width: 100%;
+            padding: 5px
+        }
+
+        .empty {
+            text-align: center;
+            color: #698198;
+            padding: 28px !important
+        }
+
+        .pager {
+            margin-top: 14px;
+            flex-wrap: wrap
+        }
+
+            .pager > div {
+                display: flex;
+                align-items: center;
+                gap: 6px
+            }
+
+        .overlay[hidden] {
+            display: none
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: #102c46a8;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px
+        }
+
+        .modal {
+            background: white;
+            border-radius: 13px;
+            box-shadow: 0 20px 60px #10253666;
+            width: min(700px,100%);
+            max-height: 90vh;
+            overflow: auto;
+            padding: 22px
+        }
+
+        .modal-title {
+            border-bottom: 1px solid #dae5ed;
+            margin-bottom: 18px
+        }
+
+            .modal-title h2 {
+                font-size: 19px;
+                margin: 0 0 16px
+            }
+
+            .modal-title button {
+                border: 0;
+                font-size: 25px;
+                padding: 1px 8px
+            }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            gap: 14px
+        }
+
+            .fields label {
+                display: block;
+                margin-bottom: 6px;
+                font-weight: bold
+            }
+
+            .fields input, .fields select {
+                width: 100%
+            }
+
+        .modal-foot {
+            justify-content: flex-end;
+            margin-top: 23px;
+            border-top: 1px solid #e1eaf0;
+            padding-top: 16px
+        }
+
+        .validation {
+            color: #af273f
+        }
+
+            .validation:empty {
+                display: none
+            }
+
+        .context-line {
+            color: #627d91
+        }
+
+        #notice {
+            color: #ae273d
+        }
+
+        @@media(max-width:640px) {
+            .panel {
+                margin: 8px
+            }
+
+            .fields {
+                grid-template-columns: 1fr
+            }
+
+            .pager {
+                gap: 12px
+            }
+        }
+
+        .book-table {
+            table-layout: fixed;
+            min-width: 0
+        }
+
+            .book-table th, .book-table td {
+                overflow: hidden;
+                text-overflow: ellipsis
+            }
+
+            .book-table input[data-filter] {
+                min-width: 0
+            }
+
+        .sort-head {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .select-cell input, .column-options input {
+            width: auto;
+            min-width: 0
+        }
+
+        .resize-grip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            cursor: col-resize;
+            touch-action: none;
+            border-left: 2px solid #a9c5d9
+        }
+
+        .column-options {
+            position: relative
+        }
+
+            .column-options > div {
+                position: absolute;
+                top: 100%;
+                right: 0;
+                background: white;
+                border: 1px solid #bdd1e1;
+                padding: 12px;
+                z-index: 10;
+                min-width: 170px
+            }
+
+            .column-options label {
+                display: block;
+                padding: 5px
+            }
+
+        .book-table [hidden] {
+            display: none !important
+        }
+    </style>
+</head>
+<body dir="rtl">
+    <div class="panel">
+        <div class="toolbar">
+            <h1>دفترچه تلفن فولاد حامیران</h1>
+            <div class="toolbar-right">
+                <label for="PageSize">ردیف در صفحه</label>
+                <select form="filterForm" asp-for="PageSize" id="PageSize">
+                    <option value="10">۱۰</option>
+                    <option value="20">۲۰</option>
+                    <option value="50">۵۰</option>
+                    <option value="100">۱۰۰</option>
+                </select>
+                <details class="column-options"><summary>ستون‌ها</summary><div id="columnOptions"></div></details>
+                <button type="button" id="resetColumns">بازنشانی ستون‌ها</button>
+                <button type="button" id="exportExcel">خروجی اکسل</button>
+                <button type="button" id="clearSelection">لغو انتخاب (<span id="selectionCount">0</span>)</button>
+                <button type="button" id="clearFilters">پاک کردن فیلتر</button>
+                <button type="button" class="primary" data-modal-url="@Url.Action("Create", "PhoneBookHamiran")">+ ثبت شماره</button>
+            </div>
+        </div>
+        <p id="notice" role="alert" hidden></p>
+        <!-- ۱. فیلتر هر ستون در _Grid به این فرم متصل است. -->
+        <form id="filterForm" method="get" asp-controller="PhoneBookHamiran" asp-action="Index">
+            <input type="hidden" name="Sort" id="Sort" value="@Model.Sort" />
+        </form>
+        <form id="exportForm" method="post" asp-controller="PhoneBookHamiran" asp-action="Export" hidden>@Html.AntiForgeryToken()</form>
+        <div id="gridResult">@await Html.PartialAsync("_Grid", Model)</div>
+    </div>
+    <div id="overlay" class="overlay" hidden>
+        <div class="modal" id="modalBody" role="dialog" aria-modal="true" aria-label="عملیات دفترچه تلفن"></div>
+    </div>
+    <script>
+        (function () {
+            'use strict'
+
+            var form = document.getElementById('filterForm'),
+                grid = document.getElementById('gridResult');
+            var overlay = document.getElementById('overlay'),
+                modal = document.getElementById('modalBody');
+            var notice = document.getElementById('notice'),
+                page = @Model.Page,
+                requestNumber = 0,
+                timer;
+
+            var gridUrl = '@Url.Action("Grid", "HamiranPhoneBook")';
+            var indexUrl = '@Url.Action("Index","HamiranPhoneBook")';
+
+            console.log(gridUrl);
+            console.log(indexUrl);
+
+            var keys = ['first', 'last', 'unit', 'internal', 'phone', 'mobile'],
+                labels = ['نام', 'نام خانوادگی', 'واحد', 'داخلی', 'تلفن', 'موبایل'];
+            console.log(keys);
+            console.log(labels);
+            console.log(keys.length);
+            console.log(keys[0]);
+            console.log(labels[0]);
+            console.log(keys[1]);
+            console.log(labels[1]);
+            console.log(keys[5]);
+            console.log(labels[5]);
+
+            var storageKey = 'HamiranPhoneBook.grid.v1';
+            var state = {
+                widths: {},
+                hidden: [],
+                ids: []
+            };
+            console.log(storageKey);
+            console.log(state);
+            console.log(state.widths);
+            console.log(state.hidden);
+            console.log(state.ids);
+        })();
+    </script>
+</body>
+</html>
+
+

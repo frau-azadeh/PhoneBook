@@ -1,0 +1,73 @@
+﻿@model PhoneBook.Models.Hamiran.HamiranPhoneBookListViewModel
+@{
+    var from = Model.TotalCount == 0 ? 0 : (Model.Page - 1) * Model.PageSize + 1;
+    var to = Math.Min(Model.TotalCount, Model.Page * Model.PageSize);
+}
+
+<div class="table-scroll">
+
+    <table class="book-table">
+
+        <thead>
+            <tr>
+                <th class="select-cell"><input type="checkbox" id="selectPage" aria-label="انتخاب صفحه" /></th>
+                <th>
+                    <button type="button" class="sort-head" data-sort="@(Model.Sort == "first_asc" ? "first_desc" : "first_asc")">نام @(Model.Sort == "first_asc" ? "↑" : Model.Sort == "first_desc" ? "↓" : "↕")</button>
+                </th>
+                <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "last_asc" ? "last_desc" : "last_asc")">نام خانوادگی @(Model.Sort == "last_asc" ? "↑" : Model.Sort == "last_desc" ? "↓" : "↕")</button></th>
+                <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "unit_asc" ? "unit_desc" : "unit_asc")">واحد @(Model.Sort == "unit_asc" ? "↑" : Model.Sort == "unit_desc" ? "↓" : "↕")</button></th>
+                <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "internal_asc" ? "internal_desc" : "internal_asc")">داخلی @(Model.Sort == "internal_asc" ? "↑" : Model.Sort == "internal_desc" ? "↓" : "↕")</button></th>
+                <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "phone_asc" ? "phone_desc" : "phone_asc")">تلفن @(Model.Sort == "phone_asc" ? "↑" : Model.Sort == "phone_desc" ? "↓" : "↕")</button></th>
+                <th><button type="button" class="sort-head" data-sort="@(Model.Sort == "mobile_asc" ? "mobile_desc" : "mobile_asc")">موبایل @(Model.Sort == "mobile_asc" ? "↑" : Model.Sort == "mobile_desc" ? "↓" : "↕")</button></th>
+                <th class="sticky-actions">عملیات</th>
+            </tr>
+            <tr class="filter-row">
+                <th class="select-cell"></th>
+                <th><input form="filterForm" name="FirstName" value="@Model.FirstName" data-filter placeholder="جستجوی نام" /></th>
+                <th><input form="filterForm" name="LastName" value="@Model.LastName" data-filter placeholder="جستجوی خانوادگی" /></th>
+                <th><input form="filterForm" name="Unit" value="@Model.Unit" data-filter placeholder="جستجوی واحد" /></th>
+                <th><input form="filterForm" name="InternalPhone" value="@Model.InternalPhone" data-filter placeholder="جستجوی داخلی" /></th>
+                <th><input form="filterForm" name="PhoneNumber" value="@Model.PhoneNumber" data-filter placeholder="جستجوی تلفن" /></th>
+                <th><input form="filterForm" name="MobileNumber" value="@Model.MobileNumber" data-filter placeholder="جستجوی موبایل" /></th>
+                <th class="sticky-actions"><button type="submit" form="filterForm" class="small-btn">جستجو</button></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model.Entries)
+            {
+                <tr>
+                    <td class="select-cell"><input type="checkbox" class="row-check" value="@entry.Id" aria-label="انتخاب ردیف" /></td>
+                    <td>@entry.FirstName</td>
+                    <td>@entry.LastName</td>
+                    <td>@entry.Unit</td>
+                    <td>@entry.InternalPhone</td>
+                    <td>@entry.PhoneNumber</td>
+                    <td>@entry.MobileNumber</td>
+                    <td class="sticky-actions">
+                        <select class="row-menu" aria-label="عملیات @entry.FirstName @entry.LastName"
+                                data-edit-url="@Url.Action("Edit", "HamiranPhoneBook", new {id = entry.Id})"
+                                data-delte-url="@Url.Action("Delete","HamiranPhoneBook", new {id= entry.Id})">
+                            <option value="">عملیات ...</option>
+                            <option value="edit">ویرایش</option>
+                            <option value="delete">حذف</option>
+                        </select>
+                    </td>
+                </tr>
+            }
+            @if (Model.Entries.Count == 0)
+            {
+                <tr><td colspan="8" class="empty">رکوردی پیدا نشده است</td></tr>}
+        </tbody>
+    </table>
+</div>
+
+<diV class="pager">
+    <span>ردیف @from تا @to از @Model.TotalCount</span>
+    <div>
+        <button type="button" data-page="1" disabled="@(Model.Page <= 1)">اول</button>
+        <button type="button" data-page="@(Model.Page - 1)" disabled="@(Model.Page <= 1)">قبلی</button>
+        <span>صفحه @Model.Page از @Model.TotalPages</span>
+        <button type="button" data-page="@(Model.Page + 1)" disabled="@(Model.Page >= Model.TotalPages)">بعدی</button>
+        <button type="button" data-page="@Model.TotalPages" disabled="@(Model.Page >= Model.TotalPages)">آخر</button>
+    </div>
+</diV>
